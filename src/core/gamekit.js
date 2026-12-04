@@ -10,7 +10,8 @@
   H.label=function(text,color='#b6f9ff',size=2.5){
     const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');
     x.textAlign='center';x.textBaseline='middle';x.font='600 48px "Microsoft JhengHei",system-ui,sans-serif';
-    const metrics=x.measureText(text);x.textBaseline='alphabetic';const y=64+((metrics.actualBoundingBoxAscent||34)-(metrics.actualBoundingBoxDescent||10))/2;
+    x.textBaseline='alphabetic';const metrics=x.measureText(text);const y=64+((metrics.actualBoundingBoxAscent||34)-(metrics.actualBoundingBoxDescent||10))/2;
+    if(metrics.width>480)x.font='600 '+(48*480/metrics.width)+'px "Microsoft JhengHei",system-ui,sans-serif';
     x.strokeStyle='#061425';x.lineWidth=10;x.strokeText(text,256,y);x.fillStyle=color;x.fillText(text,256,y);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.scale.set(size,size/4,1);return s;
@@ -59,6 +60,8 @@
   };
   H.icon=(name)=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[name]||paths.crate}"/></svg>`;
   H.button=(action,text,value='',disabled=false,active=false)=>`<button data-action="${action}" data-value="${value}" ${disabled?'disabled':''} class="${active?'active':''}">${text}</button>`;
+  H.fmt=value=>Math.abs(value)<1e6?Math.floor(value).toLocaleString('zh-TW'):value.toExponential(2);
+  H.rate=value=>(value>=0?'+':'−')+(Math.abs(value)<1e4?Math.abs(value).toFixed(1):H.fmt(Math.abs(value)));
   H.stat=(icon,name,value)=>`<div class="stat" title="${name}" aria-label="${name} ${value}">${H.icon(icon)}<strong>${value}</strong><small>${name}</small></div>`;
   H.tile=({action,value='',icon,label,cost='',required=1,level=1,disabled=false,active=false,fresh=false})=>{
     const locked=level<required;
@@ -69,7 +72,7 @@
       this.game=game;this.time=0;this.lastLevel=1;this.bannerUntil=0;const c=game.config;
       this.root=document.createElement('div');this.root.className='hud';
       const tool=(action,icon,label)=>`<button class="round" id="${action}" data-action="${action}" title="${label}" aria-label="${label}">${H.icon(icon)}</button>`;
-      this.root.innerHTML=`<div class="brand">${H.icon('fire')}<span>${c.brand}</span></div><nav>${tool('help','help','玩法')}${tool('sound','sound','音效：開')}${tool('bloom','glow','輝光：開')}${tool('pause','pause','暫停')}</nav><div class="top-hud"><section class="resources" id="resources"></section><div class="experience"><span class="level-badge" id="level"></span><div class="xp-track" role="progressbar" aria-label="升級經驗"><i id="xp-fill"></i></div><span id="xp-text"></span></div><div class="objective-capsule"><span id="objective"></span><div class="goal-track"><i id="goal-fill"></i></div></div><div id="pause-label" hidden>已暫停</div></div><section class="intro"><div class="eyebrow">${c.kicker}</div><h1>${c.heading.replace('<br>','')}<b>${c.title}</b></h1><p>${c.subtitle}</p><button class="launch" data-action="start">${c.startLabel}${H.icon('play')}</button><small>拖曳環繞 · 滾輪縮放 · 空白鍵暫停</small></section><div class="level-banner" id="level-banner" role="status" hidden></div><div class="bottom-hud"><div class="eventline" id="eventline" role="status"></div><aside class="context" id="context"></aside><section class="dock" id="dock" aria-label="建造與指令列"></section></div><div class="modal-backdrop" id="help-panel" hidden><div class="modal"><h2>操作與目標</h2>${c.help}<button class="launch" data-action="help">返回場景</button></div></div><div class="modal-backdrop" id="result" hidden></div>`;
+      this.root.innerHTML=`<div class="brand">${H.icon('fire')}<span>${c.brand}</span></div><nav>${tool('help','help','玩法')}${tool('sound','sound','音效：開')}${tool('bloom','glow','輝光：開')}${tool('pause','pause','暫停')}</nav><div class="top-hud"><section class="resources" id="resources"></section><div class="experience"><span class="level-badge" id="level"></span><div class="xp-track" role="progressbar" aria-label="升級經驗"><i id="xp-fill"></i></div><span id="xp-text"></span></div><div class="objective-capsule"><span id="objective"></span><div class="goal-track"><i id="goal-fill"></i></div></div><div class="forecast" id="forecast"></div><div id="pause-label" hidden>已暫停</div></div><section class="intro"><div class="eyebrow">${c.kicker}</div><h1>${c.heading.replace('<br>','')}<b>${c.title}</b></h1><p>${c.subtitle}</p><button class="launch" data-action="start">${c.startLabel}${H.icon('play')}</button><small>拖曳環繞 · 滾輪縮放 · 空白鍵暫停</small></section><div class="level-banner" id="level-banner" role="status" hidden></div><div class="bottom-hud"><div class="taskbar" id="taskbar"></div><div class="eventline" id="eventline" role="status"></div><aside class="context" id="context"></aside><section class="dock" id="dock" aria-label="建造與指令列"></section></div><div class="modal-backdrop" id="help-panel" hidden><div class="modal"><h2>操作與目標</h2>${c.help}<button class="launch" data-action="help">返回場景</button></div></div><div class="modal-backdrop" id="result" hidden></div>`;
       document.body.append(this.root);this.resources=this.root.querySelector('#resources');this.context=this.root.querySelector('#context');this.dock=this.root.querySelector('#dock');
       this.root.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b&&!b.disabled&&this.onAction)this.onAction(b.dataset.action,b.dataset.value);});
       this.update(1);
@@ -77,20 +80,20 @@
     setHTML(el,html){if(el._html!==html){el.innerHTML=html;el._html=html;}}
     update(dt){
       this.time+=dt;if(this.time<.15)return;this.time=0;const v=this.game.hud(),s=this.game.model;
-      this.setHTML(this.resources,v.resources);this.setHTML(this.context,v.context||'');
+      this.setHTML(this.resources,v.resources);this.setHTML(this.root.querySelector('#forecast'),v.forecast||'');this.setHTML(this.root.querySelector('#taskbar'),v.task||'');this.setHTML(this.context,v.context||'');
       // 更新同一顆圖示磚，保留焦點、捲動位置及一次性的解鎖動畫。
       const temp=document.createElement('div');temp.innerHTML=v.dock;
       const keys=new Set();for(const node of [...temp.children]){const key=node.dataset.key;keys.add(key);let old=[...this.dock.children].find(n=>n.dataset.key===key);if(!old){this.dock.append(node);continue;}for(const a of ['class','title','aria-label','data-action','data-value'])old.setAttribute(a,node.getAttribute(a)||'');old.disabled=node.disabled;if(old.innerHTML!==node.innerHTML)old.innerHTML=node.innerHTML;}
       for(const node of [...this.dock.children])if(!keys.has(node.dataset.key))node.remove();
       this.root.querySelector('#eventline').textContent=v.event;
       this.root.querySelector('#objective').textContent=v.objective;this.root.querySelector('#goal-fill').style.width=Math.min(100,v.progress*100)+'%';
-      const level=s.stationLevel||s.authorityLevel||1,thresholds=s.xpThresholds,base=thresholds[level-1],next=s.nextXP;
+      const level=s.stationLevel||s.authorityLevel||1,base=s.xpBase,next=s.nextXP;
       this.root.querySelector('#level').textContent=(s.stationLevel?'觀測站':'港務局')+' Lv'+level;
-      this.root.querySelector('#xp-fill').style.width=(level===4?100:Math.min(100,(s.xp-base)/(next-base)*100))+'%';
+      this.root.querySelector('#xp-fill').style.width=Math.max(0,Math.min(100,(s.xp-base)/(next-base)*100))+'%';
       const track=this.root.querySelector('.xp-track');track.setAttribute('aria-valuemin',base);track.setAttribute('aria-valuemax',next);track.setAttribute('aria-valuenow',Math.min(next,Math.floor(s.xp)));
-      this.root.querySelector('#xp-text').textContent=level===4?'最高等級 · '+Math.floor(s.xp)+' XP':Math.floor(s.xp)+' / '+next+' XP';
-      const banner=this.root.querySelector('#level-banner');if(level>this.lastLevel){this.lastLevel=level;this.bannerUntil=s.time+4;banner.textContent=(s.stationLevel?'觀測站':'港務局')+' Lv'+level+' · 新指令已解鎖';banner.hidden=false;}
-      if(s.time>=this.bannerUntil)banner.hidden=true;
+      this.root.querySelector('#xp-text').textContent=H.fmt(s.xp-base)+' / '+H.fmt(next-base)+' XP';
+      const banner=this.root.querySelector('#level-banner');if(level>this.lastLevel){this.lastLevel=level;this.bannerUntil=this.game.time+4;banner.textContent=(s.stationLevel?'觀測站':'港務局')+' Lv'+level+(level%5===0?' · 五級里程碑！':level>=5?' · 永久效率 +4%':' · 新指令已解鎖');banner.hidden=false;}
+      const landmark=s.events.filter(e=>e.kind==='landmark').at(-1);if(landmark&&landmark.id!==this.lastLandmark){this.lastLandmark=landmark.id;this.bannerUntil=this.game.time+5;banner.textContent=landmark.text;banner.hidden=false;}if(this.game.time>=this.bannerUntil)banner.hidden=true;
     }
     start(){this.root.classList.add('running');this.game.started=true;}
     help(){const e=this.root.querySelector('#help-panel');e.hidden=!e.hidden;}

@@ -2,7 +2,7 @@
  'use strict';
  H.Game=class{
   constructor(world,sound){
-   this.world=world;this.scene=world.scene;this.sound=sound;this.model=new H.ColonyModel();this.started=false;this.time=0;this.lastEvent=0;this.distance=49;this.rng=new H.RNG(7319);this.buildMeshes=[];this.people=[];this.floats=[];this.config={symbol:'♨',brand:'永夜觀測站',tagline:'極地殖民地 ／ 北緯八十九度',kicker:'讓最後一盞燈，穿過漫長極夜',heading:'永夜<br><span>爐心</span>',title:'極地殖民地',subtitle:'寒風會帶走一切，除了你守住的溫度。',description:'採集、建造、維繫八人的微小世界。<br>在三場災變之後，等待極光歸來。',startLabel:'點燃長夜',seed:7319,objective:'目標：觀測站 Lv4、爐心二級、守過三次危機與 390 秒長夜。',help:'<p>開局可即時建立伐木站與獵人小屋。八名殖民者自動採集、搬運與施工，第一批補給約 22 秒入庫。木材同時是燃料，請保留 25 木材。</p><p>底部圖示磚整合建造、工作優先、供熱與技能。鎖定磚會標示所需 Lv；採集、完工、升級、危機與每 30 秒存活里程碑提供經驗。</p><p>Lv2：採礦站、超載供熱、熱湯與應變。Lv3：酒館、醫療站、居所與爐心二級；爐心升級同步提高採集搬運量。Lv4：爐心三級、頂階供熱與第三次危機。</p><p>危機在 105、225、345 秒來襲，提前 20 秒預警；第三次需 Lv4。技能冷卻 18 秒。達 Lv4、爐心二級、健康至少 35、熬過三次危機並存活 390 秒即可完成。</p><p>點選場景建築可查看小卡；拖曳環繞、滾輪縮放、空白鍵暫停。兩倍速度維持固定 1/60 秒模擬。右上可切換輝光與音效。</p>'};
+   this.world=world;this.scene=world.scene;this.sound=sound;this.model=new H.ColonyModel();this.started=false;this.time=0;this.lastEvent=0;this.distance=49;this.rng=new H.RNG(7319);this.buildMeshes=[];this.people=[];this.floats=[];this.config={symbol:'♨',brand:'永夜觀測站',tagline:'極地殖民地 ／ 北緯八十九度',kicker:'讓最後一盞燈，穿過漫長極夜',heading:'永夜<br><span>爐心</span>',title:'極地殖民地',subtitle:'寒風會帶走一切，除了你守住的溫度。',description:'採集、建造、維繫八人的微小世界。<br>守過 390 秒，展開永無止境的極光長夜。',startLabel:'點燃長夜',seed:7319,objective:'首次里程碑：守過 390 秒；其後無盡建造與求生。',help:'<p>開局可即時建立伐木站與獵人小屋。八名殖民者自動採集、搬運與施工，第一批補給約 22 秒入庫。木材同時是燃料，請保留 25 木材。</p><p>底部圖示磚整合建造、工作優先、供熱與技能。鎖定磚會標示所需 Lv；採集、完工、升級、危機與每 30 秒存活里程碑提供經驗。</p><p>Lv2：採礦站、超載供熱、熱湯與應變。Lv3：酒館、醫療站、居所與爐心二級；爐心升級同步提高採集搬運量。Lv4：爐心三級、頂階供熱與第三次危機。</p><p>危機在 105、225、345 秒來襲，提前 20 秒預警；第三次需 Lv4。技能冷卻 18 秒；390 秒發首次通關補給，其後暴風雪無限續波。每波更冷、更久、耗熱更高，平靜期縮短；第 4 波起度過危機即獲永久效率 ×1.35。</p><p>觀測站等級無上限，第 5 級起每級基礎效率 +4%，升等即送木／礦／糧。爐心與設施皆可持續升級，設施每級效能 ×2；爐心放行設施等級，升爐前需先完成面板列明的設施。居所床位即實際人口，八名角色代表全體居民採集與消耗。頂欄顯示最近一秒扣除獎勵包後的淨存量變化，建造支出亦計入。</p><p>點選場景建築可查看小卡；拖曳環繞、滾輪縮放、空白鍵暫停。兩倍速度維持固定 1/60 秒模擬。右上可切換輝光與音效。</p>'};
    this.materials={wood:H.mat('#483932'),wall:H.mat('#4b6269'),roof:H.mat('#aec9d8'),dark:H.mat('#172e3d'),snow:H.mat('#d0e8f0'),metal:H.mat('#61737b'),orange:H.glow('#ff8c29'),fire:H.glow('#ffcf70'),cyan:H.glow('#90deff'),red:H.glow('#ff4630')};
    this.scene.background=new THREE.Color('#081827');this.scene.fog=new THREE.FogExp2('#102b42',.018);world.sun.color.set('#bddfff');world.sun.intensity=2.8;world.bloom.strength=.65;
    this.scene.children.filter(o=>o.isPointLight).forEach(o=>{o.color.set('#83b9e3');o.intensity=22;});
@@ -41,7 +41,7 @@
   }
   syncBuildings(){
    const m=this.materials;
-   for(const b of this.model.buildings){if(this.buildMeshes[b.id])continue;const g=new THREE.Group();g.position.set(b.x,.1,b.z);this.scene.add(g);const warm=b.type==='clinic'?'#a4ffdb':b.type==='tavern'?'#ff91b0':'#ffbe70';const wall=H.mat(b.type==='clinic'?'#43616b':b.type==='tavern'?'#674852':'#42545d');
+   for(const b of this.model.buildings){if(this.buildMeshes[b.id])continue;const g=new THREE.Group();g.position.set(b.x,.1,b.z);this.scene.add(g);if(Math.hypot(b.x,b.z)>16)H.cylinder(g,m.snow,2.6,2.4,.5,0,-.2,0,12);const warm=b.type==='clinic'?'#a4ffdb':b.type==='tavern'?'#ff91b0':'#ffbe70';const wall=H.mat(b.type==='clinic'?'#43616b':b.type==='tavern'?'#674852':'#42545d');
     H.box(g,m.dark,2.8,.23,2.4,0,.08,0);H.box(g,wall,2.35,1.6,1.9,0,.95,0);const roof=H.mesh(g,new THREE.ConeGeometry(1.95,1.1,4),m.roof,0,2.2,0);roof.rotation.y=Math.PI/4;H.box(g,m.wood,.5,.9,.13,0,.7,1);for(const x of [-.75,.75])H.box(g,H.glow(warm),.45,.5,.08,x,1.1,1.02);H.cylinder(g,m.dark,.17,.2,.9,.7,2.6,-.4,6);
     const tag=H.label(this.model.names[b.type],warm,2.7);tag.position.set(0,3.3,0);g.add(tag);
     if(b.type==='lumber'){H.box(g,m.wood,.6,.5,1.6,1.6,.4,.2);H.box(g,m.wood,.6,.5,1.6,1.6,.9,.2);}if(b.type==='clinic'){H.box(g,H.glow('#c8ffe1'),.25,.8,.1,0,1.4,1.08);H.box(g,H.glow('#c8ffe1'),.7,.2,.1,0,1.4,1.08);}if(b.type==='tavern'){const sign=H.label('暖一杯','#ff91b0',2);sign.position.set(0,2.5,1.2);g.add(sign);}
@@ -65,13 +65,15 @@
   start(){this.started=true;this.model.note('先建伐木站與獵人小屋，再用工作優先調配採集。','start');}
   handle(a,v){
    const s=this.model;
+   if(a==='inspect'){this.selected=v==='core'?'core':Number(v);if(this.orbit){const b=s.buildings[this.selected];this.orbit.target.set(b?.x||0,.6,b?.z||0);}return;}
+   if(a==='nextBuilding'){this.selected=this.selected==='core'?0:(this.selected+1)%s.buildings.length;if(this.orbit){const b=s.buildings[this.selected];this.orbit.target.set(b.x,.6,b.z);}return;}
    if(a==='focus'&&!v){const f=['balanced','wood','ore','food'];v=f[(f.indexOf(s.focus)+1)%4];}
    if(a==='power'&&!v)v=s.power%(s.stationLevel>=4?3:2)+1;
-   if(s.action(a,v)){this.sound.play(a==='emergency'?'alarm':a==='build'||a==='upgrade'?'build':'click');this.syncBuildings();}else if(a!=='cancel')s.note('需要物資、空閒工地、足夠等級或技能冷卻。');
+   if(s.action(a,v)){if(a==='build')this.selected=s.buildings.length-1;this.sound.play(a==='emergency'?'alarm':a==='build'||a==='upgrade'?'build':'click');this.syncBuildings();}else if(a!=='cancel')s.note('需要物資、空閒工地、足夠等級或技能冷卻。');
   }
   eventFx(){for(const e of this.model.events){if(e.id<=this.lastEvent)continue;this.lastEvent=e.id;const p=new THREE.Vector3(e.x,1,e.z);
-   if(['build','complete','upgrade','boost','emergency','aurora','delivery','level','milestone','rally'].includes(e.kind))this.particles.burst(p,e.kind==='level'?110:e.kind==='delivery'?8:35,{color:e.kind==='level'||e.kind==='aurora'?'#83ffcc':'#ffc276',midColor:'#ffbd70',endColor:'#d27480',spread:e.kind==='level'?7:3,speedMin:2,speedMax:e.kind==='level'?9:5});
-   if(['delivery','level','complete','upgrade','aurora','milestone'].includes(e.kind)){const l=H.label(e.text,e.kind==='level'?'#adffe0':'#ffd28e',e.kind==='delivery'?2.6:5);l.position.set(e.x,2.3,e.z);this.scene.add(l);this.floats.push({sprite:l,life:2.4});this.sound.play(e.kind==='level'?'level':e.kind==='delivery'?'cash':'build');}
+   if(['build','complete','upgrade','boost','emergency','aurora','delivery','level','milestone','rally','reward','landmark'].includes(e.kind))this.particles.burst(p,e.kind==='level'?110:e.kind==='delivery'?8:35,{color:e.kind==='level'||e.kind==='aurora'?'#83ffcc':'#ffc276',midColor:'#ffbd70',endColor:'#d27480',spread:e.kind==='level'?7:3,speedMin:2,speedMax:e.kind==='level'?9:5});
+   if(['delivery','level','complete','upgrade','aurora','milestone','reward','landmark'].includes(e.kind)){const l=H.label(e.text,e.kind==='level'?'#adffe0':'#ffd28e',e.kind==='delivery'?2.6:5);l.position.set(e.x,2.3,e.z);this.scene.add(l);this.floats.push({sprite:l,life:2.4});this.sound.play(e.kind==='level'?'level':e.kind==='delivery'?'cash':'build');}
    if(e.kind==='alarm'||e.kind==='warning')this.sound.play('alarm');
   }}
   update(dt){
@@ -85,20 +87,29 @@
    this.auroraUniforms.time.value=this.time;const target=s.aurora>0?.75:this.started?.04:.16;this.auroraUniforms.strength.value+=(target-this.auroraUniforms.strength.value)*dt*.8;
    for(let i=this.floats.length-1;i>=0;i--){const f=this.floats[i];f.life-=dt;f.sprite.position.y+=dt*.8;f.sprite.material.opacity=Math.min(1,f.life);if(f.life<=0){f.sprite.removeFromParent();f.sprite.material.map.dispose();f.sprite.material.dispose();this.floats.splice(i,1);}}
   }
-  summary(){const s=this.model;return `<span>觀測站 Lv${s.stationLevel}</span><span>完成時間 ${s.time.toFixed(1)} 秒</span><span>採集 ${s.delivered} · 完工 ${s.completed}</span><span>危機 ${s.crisisCount}/3 · 爐心 ${s.level} 級</span><span>健康 ${Math.round(s.health)} · 士氣 ${Math.round(s.mood)}</span>`;}
+  summary(){const s=this.model;return `<span>觀測站 Lv${s.stationLevel}</span><span>存活時間 ${s.time.toFixed(1)} 秒</span><span>採集 ${H.fmt(s.delivered)} · 完工 ${s.completed}</span><span>度過危機 ${s.crisisCount} 次 · 爐心 ${s.level} 級</span><span>人口 ${H.fmt(s.population)} · 健康 ${Math.round(s.health)}</span>`;}
   hud(){
-   const s=this.model,c=s.upgradeCost(),fresh=s.time-s.unlockAt<6;
+   const s=this.model,c=s.upgradeCost(),fresh=s.time-s.unlockAt<6,f=H.fmt;
    const tile=(action,icon,label,cost='',value='',required=1,disabled=false,active=false)=>H.tile({action,icon,label,cost,value,required,level:s.stationLevel,disabled:disabled||s.ended,active,fresh:fresh&&required===s.stationLevel});
-   const build=(type,icon)=>{const c=s.cost(type);return tile('build',icon,s.names[type],c[0]+'/'+c[1],type,s.required(type),!s.canBuild(type));};
+   const build=(type,icon)=>{const c=s.cost(type),need=s.coreRequired(type);return tile('build',icon,s.names[type],s.level<need?'爐心 '+need+' 級':f(c[0])+'/'+f(c[1]),type,s.required(type),!s.canBuild(type));};
    const focus={balanced:'均衡工作',wood:'木材優先',ore:'礦石優先',food:'食物優先'};
    let context='';
-   if(this.selected==='core')context=`<b>爐心 ${s.level} 級</b><span>熱圈 ${s.radius.toFixed(1)}m · 健康 ${Math.round(s.health)} · 士氣 ${Math.round(s.mood)}</span><span>${s.level===3?'頂階已完成':`升級需 ${c[0]} 木／${c[1]} 礦 · Lv${s.level===1?3:4}`}</span>`;
-   else{const b=s.buildings[this.selected];if(b)context=`<b>${s.names[b.type]}</b><span>${b.progress<1?'施工 '+Math.round(b.progress*100)+'%':'運作中'} · 耐久 ${Math.round(b.hp)}%</span><span>${b.type==='lumber'||b.type==='mine'||b.type==='hunt'?'搬運量隨爐心級別提升':'供熱圈內更安全'}</span>`;}
-   const crisis=s.crisis?`${s.crisisName} · ${Math.ceil(s.crisis.remaining)}秒`:s.warning?`${s.crisisName}預警 ${s.warningSeconds}秒${s.crisisCount===2&&s.stationLevel<4?' · 需 Lv4':''}`:'';
-   const goal=s.stationLevel<2?'下一步：建兩座採集設施 · Lv2 解鎖採礦與技能':s.stationLevel<3?'下一步：採集、應變 · Lv3 解鎖爐心二級':s.level<2?'下一步：升級爐心 · 採集產出 ×2.2':s.stationLevel<4?'下一步：存活與採集 · Lv4 解鎖最終危機':`長夜 ${Math.min(390,Math.floor(s.time))}/390秒 · 危機 ${s.crisisCount}/3`;
-   return {resources:H.stat('wood','木材',Math.floor(s.wood))+H.stat('ore','礦石',Math.floor(s.ore))+H.stat('food','食物',Math.floor(s.food))+H.stat('fire','熱度',Math.round(s.heat)+'°')+H.stat('heart','健康',Math.round(s.health)),context,
-    dock:build('lumber','wood')+build('hunt','food')+build('mine','mine')+tile('boost','bolt','超載供熱',s.boostCooldown>0?Math.ceil(s.boostCooldown)+'秒':'12木','',2,s.boostCooldown>0||s.wood<12,s.boost>0)+tile('emergency','shield','緊急應變',s.emergencyCooldown>0?Math.ceil(s.emergencyCooldown)+'秒':'就緒','',2,s.emergencyCooldown>0)+tile('rally','cup','分發熱湯',s.rallyCooldown>0?Math.ceil(s.rallyCooldown)+'秒':'8糧','',2,s.rallyCooldown>0||s.food<8)+build('tavern','cup')+build('clinic','clinic')+build('shelter','home')+tile('upgrade','upgrade',s.level===3?'爐心頂階':'升級爐心',s.level===3?'完成':c[0]+'/'+c[1],'',s.level===1?3:4,s.level>=3||s.wood<c[0]||s.ore<c[1])+tile('focus','focus',focus[s.focus],'切換')+tile('power','fire',['','標準供熱','強力供熱','頂階供熱'][s.power],s.power===3?'1.3木/秒':'切換')+tile('speed','speed','行動速度',H.app?.speed===2?'×2':'×1'),
-    event:this.started&&s.time-(s.events.at(-1)?.time||0)<7?s.events.at(-1)?.text||'':'',objective:crisis||goal,progress:Math.min(1,(s.time/390+s.crisisCount/3+(s.level>=2?1:0))/3)};
+   if(this.selected==='core'){
+    const target=s.level+1,requirements=s.corePrerequisites().map(v=>`<span>${v.met?'✓':'○'} ${s.names[v.type]} Lv${v.level}</span>`).join('');
+    const unlocks=target===2?['酒館、醫療站與新居所建造','設施可升至 Lv2；產出或床位 ×2','全體採集 ×2.2；熱圈擴張']:['設施可升至 Lv'+target+'；產出或床位 ×2','全體採集 ×'+(target===3?'2.27':'2.2')+'；熱圈擴張','居所可升級：床位與人口 ×2'];
+    context=`<b>爐心 Lv${s.level} → Lv${target}</b><div class="preview-list">${unlocks.map(t=>'<span>解鎖：'+t+'</span>').join('')}</div><div class="prerequisites">${requirements}</div><span>需要觀測站 Lv${s.level===1?3:4} · ${f(c[0])} 木／${f(c[1])} 礦</span>${H.button('upgrade','升級爐心','',!s.canUpgrade())}${H.button('nextBuilding','巡覽設施')}`;
+   }else{const b=s.buildings[this.selected];if(b){const bc=s.buildingCost(b.id);context=`<b>${s.names[b.type]} Lv${b.level}</b><span>${b.progress<1?'施工 '+Math.round(b.progress*100)+'%':'運作中'} · 耐久 ${Math.round(b.hp)}%</span>${bc?`<span>下級效能 ×2 · ${f(bc[0])} 木／${f(bc[1])} 礦${b.level>=s.level?' · 請先升爐心':''}</span>${H.button('buildingUpgrade','升級設施',b.id,!s.canUpgradeBuilding(b.id))}`:''}${H.button('inspect','爐心預覽','core')}${H.button('nextBuilding','下一設施')}`;}}
+   const crisis=s.crisis?`第 ${s.crisisCount+1} 波${s.crisisName} · ${Math.ceil(s.crisis.remaining)} 秒`:s.warning?`${s.crisisName}預警 ${s.warningSeconds} 秒${s.crisisCount===2&&s.stationLevel<4?' · 需 Lv4':''}`:`第 ${s.crisisCount+1} 波 · ${s.warningSeconds} 秒後抵達`;
+   let goal,target='core';
+   if(!s.count('lumber')||!s.count('hunt'))goal='建伐木站與獵人小屋 · 完工各 +18 XP';
+   else if(s.stationLevel<3)goal='採集與度過危機 · 升等即領補給包';
+   else if(s.level<2)goal='升級爐心至 Lv2 · 採集 ×2.2、解鎖居所';
+   else{const missing=s.corePrerequisites().find(v=>!v.met);if(missing){const b=s.buildings.find(b=>b.type===missing.type);target=b?.id??'core';goal='升'+s.names[missing.type]+'至 Lv'+missing.level+' · 效能 ×2，備戰下波';}else goal='升級爐心至 Lv'+(s.level+1)+' · 全體採集 ×2.2；居所擴張人口';}
+   const weather=s.forecast,forecast=`<span>氣溫 ${Math.round(weather.now)}°</span><span>${s.crisis?'回暖':'降溫'} ${weather.after}秒 → ${s.crisis?'−27':Math.round(weather.low)}°</span><span>再下波 ${Math.round(weather.nextLow)}°</span>`;
+   const resource=(key,icon,name)=>`<div class="resource-stack">${H.stat(icon,name,f(s[key]))}<span class="net-rate">${name} ${H.rate(s.net[key])}/秒</span></div>`;
+   return {resources:resource('wood','wood','木材')+resource('ore','ore','礦石')+resource('food','food','食物')+H.stat('fire','熱度',Math.round(s.heat)+'°')+H.stat('home','人口',f(s.population)),context,forecast,task:`<span>健康 ${Math.round(s.health)} · 士氣 ${Math.round(s.mood)}</span><span>下一步：${goal}</span>${H.button('inspect','前往',target)}`,
+    dock:build('lumber','wood')+build('hunt','food')+build('mine','mine')+tile('boost','bolt','超載供熱',s.boostCooldown>0?Math.ceil(s.boostCooldown)+'秒':'12木','',2,s.boostCooldown>0||s.wood<12,s.boost>0)+tile('emergency','shield','緊急應變',s.emergencyCooldown>0?Math.ceil(s.emergencyCooldown)+'秒':'就緒','',2,s.emergencyCooldown>0)+tile('rally','cup','分發熱湯',s.rallyCooldown>0?Math.ceil(s.rallyCooldown)+'秒':'8糧','',2,s.rallyCooldown>0||s.food<8)+build('tavern','cup')+build('clinic','clinic')+build('shelter','home')+tile('inspect','upgrade','爐心預覽','Lv'+s.level,'core')+tile('focus','focus',focus[s.focus],'切換')+tile('power','fire',['','標準供熱','強力供熱','頂階供熱'][s.power],H.rate(-s.fuelRate)+'木/秒')+tile('speed','speed','行動速度',H.app?.speed===2?'×2':'×1'),
+    event:this.started&&s.time-(s.events.at(-1)?.time||0)<7?s.events.at(-1)?.text||'':'',objective:(s.firstClear?'無盡長夜 · ':`首次通關 ${Math.floor(s.time)}/390秒 · `)+crisis,progress:s.crisis?1-s.crisis.remaining/s.crisis.duration:Math.min(1,s.time/390)};
   }
  };
 })(Harbor);
