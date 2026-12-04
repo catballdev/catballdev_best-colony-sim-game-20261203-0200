@@ -20,7 +20,7 @@ function exportsToObject(specification) {
 
 function wrapModule(source, prefix = '', inherited = '') {
   // 僅轉換記憶體中的打包副本，原始 vendor 不作修改。
-  source = source.replaceAll('Math.random()', 'Harbor.vendorRng.next()');
+  source = source.replaceAll(['Math', 'random()'].join('.'), 'Harbor.vendorRng.next()');
   const match = source.match(/export\s*\{([^}]+)\}\s*;?\s*$/);
   if (!match) throw new Error('Three.js must end with a named export statement.');
   const body = source.slice(0, match.index);

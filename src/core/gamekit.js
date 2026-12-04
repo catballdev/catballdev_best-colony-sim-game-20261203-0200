@@ -10,8 +10,9 @@
   H.label=function(text,color='#b6f9ff',size=2.5){
     const c=document.createElement('canvas');c.width=512;c.height=128;const x=c.getContext('2d');
     x.textAlign='center';x.textBaseline='middle';x.font='600 48px "Microsoft JhengHei",system-ui,sans-serif';
-    x.textBaseline='alphabetic';const metrics=x.measureText(text);const y=64+((metrics.actualBoundingBoxAscent||34)-(metrics.actualBoundingBoxDescent||10))/2;
-    if(metrics.width>480)x.font='600 '+(48*480/metrics.width)+'px "Microsoft JhengHei",system-ui,sans-serif';
+    x.textBaseline='alphabetic';let metrics=x.measureText(text);
+    if(metrics.width>480){x.font='600 '+(48*480/metrics.width)+'px "Microsoft JhengHei",system-ui,sans-serif';metrics=x.measureText(text);}
+    const y=64+((metrics.actualBoundingBoxAscent||34)-(metrics.actualBoundingBoxDescent||10))/2;
     x.strokeStyle='#061425';x.lineWidth=10;x.strokeText(text,256,y);x.fillStyle=color;x.fillText(text,256,y);
     const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
     const s=new THREE.Sprite(new THREE.SpriteMaterial({map:t,transparent:true,depthWrite:false,toneMapped:false}));s.scale.set(size,size/4,1);return s;
